@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AcadémicoPro 🎓</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#0A0F1E;color:#E2E8F0;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;}
+button{cursor:pointer;font-family:inherit;}
+input,select{font-family:inherit;}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:#0F172A;}
+::-webkit-scrollbar-thumb{background:#334155;border-radius:3px;}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes xpPulse{0%,100%{box-shadow:0 0 0 0 #8B5CF644}50%{box-shadow:0 0 0 8px #8B5CF600}}
+.view{animation:fadeIn .3s ease;}
+.notif{position:fixed;top:20px;right:20px;z-index:9999;background:#1E293B;border-radius:12px;
+  padding:12px 18px;font-weight:600;font-size:14px;box-shadow:0 8px 32px #00000066;
+  animation:slideIn .3s ease;pointer-events:none;}
+.nav-btn{padding:12px 16px;border:none;background:transparent;color:#64748B;font-size:13px;
+  font-weight:600;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;
+  display:flex;align-items:center;gap:6px;}
+.nav-btn.active{color:#8B5CF6;border-bottom:2px solid #8B5CF6;}
+.nav-btn:hover{color:#94A3B8;}
+.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;}
+.card{background:#1E293B;border-radius:12px;padding:16px;border:1px solid #334155;}
+.btn-primary{background:linear-gradient(135deg,#8B5CF6,#06B6D4);color:#fff;border:none;
+  border-radius:10px;padding:8px 18px;font-weight:700;font-size:13px;}
+.btn-ghost{background:transparent;border:1px solid #334155;color:#94A3B8;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;}
+.btn-ghost.active{background:#8B5CF622;border-color:#8B5CF6;color:#8B5CF6;}
+.xp-bar-bg{background:#1E293B;border-radius:99px;overflow:hidden;}
+.xp-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#8B5CF6,#06B6D4);transition:width .6s ease;}
+.task-card{background:#1E293B;border-radius:12px;padding:14px 16px;border:1px solid #334155;
+  display:flex;gap:12px;align-items:flex-start;transition:all .2s;margin-bottom:8px;}
+.task-check{width:22px;height:22px;border-radius:99px;flex-shrink:0;margin-top:2px;
+  border:2px solid #475569;background:transparent;display:flex;align-items:center;
+  justify-content:center;color:#fff;font-size:13px;transition:all .2s;}
+.task-check.done{background:#10B981;border-color:#10B981;}
+.stat-card{background:#1E293B;border-radius:12px;padding:16px;border:1px solid #334155;}
+.ach-card{background:#0F172A;border-radius:12px;padding:12px 14px;text-align:center;
+  opacity:.4;border:1px solid #1E293B;transition:all .3s;}
+.ach-card.earned{background:#1E293B;border-color:#8B5CF644;opacity:1;}
+input[type=text],input[type=date],select{background:#0F172A;border:1px solid #334155;
+  border-radius:8px;color:#E2E8F0;padding:8px 12px;font-size:13px;width:100%;}
+input[type=text]:focus,input[type=date]:focus,select:focus{outline:none;border-color:#8B5CF6;}
+input[type=range]{width:100%;accent-color:#8B5CF6;}
+.mobile-nav{position:fixed;bottom:0;left:0;right:0;background:#0F172A;
+  border-top:1px solid #1E293B;display:flex;justify-content:space-around;
+  padding:8px 0 12px;z-index:100;}
+.mobile-nav-btn{display:flex;flex-direction:column;align-items:center;gap:2px;
+  border:none;background:transparent;padding:4px 12px;}
+.mobile-nav-btn span.icon{font-size:20px;}
+.mobile-nav-btn span.label{font-size:9px;font-weight:600;color:#475569;}
+.mobile-nav-btn.active span.label{color:#8B5CF6;}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;}
+.grid-ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;}
+.tab-bar{display:flex;gap:6px;background:#0F172A;border-radius:10px;padding:4px;align-self:flex-start;}
+.tab-btn{padding:6px 14px;border-radius:8px;border:none;font-size:13px;font-weight:600;
+  background:transparent;color:#94A3B8;transition:all .2s;}
+.tab-btn.active{background:#8B5CF6;color:#fff;}
+.podium-block{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.rank-row{background:#1E293B;border-radius:12px;padding:12px 16px;border:1px solid #334155;
+  display:flex;align-items:center;gap:14px;margin-bottom:6px;}
+.rank-row.me{background:#1E1B4B;border-color:#8B5CF6;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-day{background:#0F172A;border-radius:8px;padding:6px 4px;min-height:52px;
+  text-align:center;border:1px solid #1E293B;}
+.cal-day.today{background:#8B5CF633;border-color:#8B5CF6;}
+.cal-dot{margin-top:2px;font-size:9px;font-weight:600;padding:1px 3px;border-radius:3px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.section-title{font-weight:700;font-size:16px;color:#E2E8F0;margin-bottom:12px;}
+.progress-row{margin-bottom:14px;}
+.progress-label{display:flex;justify-content:space-between;font-size:13px;color:#94A3B8;margin-bottom:6px;}
+.progress-bg{background:#0F172A;border-radius:99px;height:8px;}
+.progress-fill{height:100%;border-radius:99px;transition:width .8s ease;}
+.survey-q{background:#1E293B;border-radius:14px;padding:20px;border:1px solid #334155;margin-bottom:16px;}
+.choice-btn{padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;
+  border:1px solid #334155;background:transparent;color:#94A3B8;transition:all .2s;margin:4px;}
+.choice-btn.sel{background:#8B5CF6;border-color:#8B5CF6;color:#fff;}
+</style>
+</head>
+<body>
+
+<!-- NOTIFICATION -->
+<div id="notif" class="notif" style="display:none"></div>
+
+<!-- HEADER -->
+<div style="background:#0F172A;border-bottom:1px solid #1E293B;padding:12px 20px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:100;">
+  <div style="display:flex;align-items:center;gap:10px;flex:0 0 auto;">
+    <span style="font-size:24px;">🎓</span>
+    <div>
+      <div style="font-weight:900;font-size:16px;background:linear-gradient(90deg,#8B5CF6,#06B6D4);
+        -webkit-background-clip:text;-webkit-text-fill-color:transparent;">AcadémicoPro</div>
+      <div style="font-size:10px;color:#475569;margin-top:-2px;">Plataforma gamificada</div>
+    </div>
+  </div>
+  <div style="flex:1;max-width:280px;">
+    <div class="xp-bar-bg" style="height:6px;">
+      <div id="header-xp-bar" class="xp-bar-fill" style="width:35%"></div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;margin-left:auto;">
+    <div style="font-size:14px;color:#94A3B8;">
+      <span id="header-xp" style="font-weight:700;color:#8B5CF6;">350</span> XP · Nv.<span id="header-level">3</span>
+    </div>
+    <span id="header-avatar" style="font-size:28px;">🦊</span>
+  </div>
+</div>
+
+<!-- TOP NAV -->
+<div style="background:#0F172A;border-bottom:1px solid #1E293B;padding:0 20px;display:flex;gap:4px;overflow-x:auto;">
+  <button class="nav-btn active" data-view="dashboard" onclick="showView('dashboard',this)">🏠 Inicio</button>
+  <button class="nav-btn" data-view="agenda" onclick="showView('agenda',this)">📋 Agenda</button>
+  <button class="nav-btn" data-view="gamification" onclick="showView('gamification',this)">⭐ XP</button>
+  <button class="nav-btn" data-view="ranking" onclick="showView('ranking',this)">🏆 Ranking</button>
+  <button class="nav-btn" data-view="surveys" onclick="showView('surveys',this)">📊 Encuestas</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<div style="max-width:860px;margin:0 auto;padding:24px 16px 100px;" id="main-content">
+</div>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav">
+  <button class="mobile-nav-btn active" onclick="showView('dashboard',null,'mob-dashboard')">
+    <span class="icon">🏠</span><span class="label" id="mob-dashboard">Inicio</span>
+  </button>
+  <button class="mobile-nav-btn" onclick="showView('agenda',null,'mob-agenda')">
+    <span class="icon">📋</span><span class="label" id="mob-agenda">Agenda</span>
+  </button>
+  <button class="mobile-nav-btn" onclick="showView('gamification',null,'mob-gamification')">
+    <span class="icon">⭐</span><span class="label" id="mob-gamification">XP</span>
+  </button>
+  <button class="mobile-nav-btn" onclick="showView('ranking',null,'mob-ranking')">
+    <span class="icon">🏆</span><span class="label" id="mob-ranking">Ranking</span>
+  </button>
+  <button class="mobile-nav-btn" onclick="showView('surveys',null,'mob-surveys')">
+    <span class="icon">📊</span><span class="label" id="mob-surveys">Encuestas</span>
+  </button>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const XP_TABLE = { tarea:50, examen:120, proyecto:200, actividad:30 };
+const TYPE_COLOR = { tarea:"#8B5CF6", examen:"#F43F5E", proyecto:"#F59E0B", actividad:"#10B981" };
+const TYPE_LABEL = { tarea:"Tarea", examen:"Examen", proyecto:"Proyecto", actividad:"Actividad" };
+const SUBJECT_COLORS = {
+  Matemáticas:"#8B5CF6",Programación:"#06B6D4",Historia:"#F59E0B",
+  Química:"#10B981",Economía:"#F43F5E",Literatura:"#A855F7",
+  Negocios:"#3B82F6",General:"#6B7280"
+};
+const LEVEL_THRESHOLDS = [0,100,250,500,900,1400,2100,3000,4200,5800,8000];
+
+function calcLevel(xp){
+  for(let i=LEVEL_THRESHOLDS.length-1;i>=0;i--)
+    if(xp>=LEVEL_THRESHOLDS[i]) return i+1;
+  return 1;
+}
+function xpForNext(level){ return LEVEL_THRESHOLDS[level]??LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length-1]; }
+function xpPct(xp,level){
+  const s=LEVEL_THRESHOLDS[level-1]??0, e=xpForNext(level);
+  return Math.round(((xp-s)/(e-s))*100);
+}
+
+const today = new Date();
+const fmt = d => d.toISOString().split("T")[0];
+const addDays = (d,n)=>{ const r=new Date(d); r.setDate(r.getDate()+n); return r; };
+
+let user = { id:1, nickname:"TechWizard", avatar:"🦊", xp:350, level:3 };
+let unlocked = ["first_task"];
+let tasks = [
+  {id:1,title:"Parcial de Cálculo",subject:"Matemáticas",type:"examen",due:fmt(addDays(today,2)),completed:false,xp:120},
+  {id:2,title:"Práctica de Algoritmos",subject:"Programación",type:"tarea",due:fmt(addDays(today,1)),completed:true,xp:50},
+  {id:3,title:"Ensayo de Historia",subject:"Historia",type:"tarea",due:fmt(addDays(today,4)),completed:false,xp:50},
+  {id:4,title:"Proyecto Final Web",subject:"Programación",type:"proyecto",due:fmt(addDays(today,14)),completed:false,xp:200},
+  {id:5,title:"Lab de Química",subject:"Química",type:"actividad",due:fmt(today),completed:true,xp:30},
+  {id:6,title:"Quiz de Economía",subject:"Economía",type:"examen",due:fmt(addDays(today,-1)),completed:false,xp:120},
+  {id:7,title:"Leer capítulo 5",subject:"Literatura",type:"tarea",due:fmt(addDays(today,3)),completed:false,xp:50},
+  {id:8,title:"Presentación de Mercadeo",subject:"Negocios",type:"proyecto",due:fmt(addDays(today,7)),completed:false,xp:200},
+];
+const SEED_USERS = [
+  {id:2,nickname:"CodeNinja",avatar:"🐉",xp:1200,level:5},
+  {id:3,nickname:"StarStudent",avatar:"🦁",xp:980,level:5},
+  {id:4,nickname:"AceDev",avatar:"🐺",xp:760,level:4},
+  {id:5,nickname:"StudyPro",avatar:"🦋",xp:520,level:3},
+];
+const ACHIEVEMENTS = [
+  {id:"first_task",icon:"⚡",name:"Primera tarea",desc:"Completa tu primera tarea"},
+  {id:"streak_3",icon:"🔥",name:"En racha",desc:"3 días consecutivos"},
+  {id:"level5",icon:"🌟",name:"Estrella",desc:"Alcanza el nivel 5"},
+  {id:"ten_tasks",icon:"💎",name:"Dedicado",desc:"Completa 10 tareas"},
+  {id:"top3",icon:"🏆",name:"Élite",desc:"Entra en el top 3"},
+  {id:"on_time",icon:"⏰",name:"Puntual",desc:"5 tareas a tiempo"},
+];
+
+const isOverdue = t => !t.completed && new Date(t.due) < today;
+const isDueSoon = t => !t.completed && !isOverdue(t) && new Date(t.due) <= addDays(today,2);
+
+// ── NOTIFICATIONS ─────────────────────────────────────────────────────────────
+let notifTimer;
+function showNotif(msg, color="#8B5CF6"){
+  const el = document.getElementById("notif");
+  el.textContent = msg;
+  el.style.display = "block";
+  el.style.color = color;
+  el.style.borderLeft = `3px solid ${color}`;
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(()=>{ el.style.display="none"; }, 3000);
+}
+
+// ── HEADER UPDATE ─────────────────────────────────────────────────────────────
+function updateHeader(){
+  document.getElementById("header-xp").textContent = user.xp;
+  document.getElementById("header-level").textContent = user.level;
+  document.getElementById("header-avatar").textContent = user.avatar;
+  document.getElementById("header-xp-bar").style.width = xpPct(user.xp,user.level)+"%";
+}
+
+// ── VIEW ROUTER ───────────────────────────────────────────────────────────────
+let currentView = "dashboard";
+function showView(view, btn, mobId){
+  currentView = view;
+  // top nav
+  document.querySelectorAll(".nav-btn").forEach(b=>{
+    b.classList.toggle("active", b.dataset.view===view);
+  });
+  // mobile nav
+  document.querySelectorAll(".mobile-nav-btn span.label").forEach(s=>{
+    s.style.color = s.id==="mob-"+view ? "#8B5CF6" : "#475569";
+  });
+  const c = document.getElementById("main-content");
+  c.innerHTML = "";
+  c.className = "view";
+  void c.offsetWidth;
+  if(view==="dashboard") renderDashboard(c);
+  else if(view==="agenda") renderAgenda(c);
+  else if(view==="gamification") renderGamification(c);
+  else if(view==="ranking") renderRanking(c);
+  else if(view==="surveys") renderSurveys(c);
+}
+
+// ── XP BAR HTML ───────────────────────────────────────────────────────────────
+function xpBarHTML(xp,level,small=false){
+  const pct = xpPct(xp,level);
+  const info = small ? "" : `<div style="display:flex;justify-content:space-between;font-size:11px;color:#94A3B8;margin-bottom:4px;">
+    <span>Nivel ${level}</span><span>${xp} / ${xpForNext(level)} XP</span></div>`;
+  return `${info}<div class="xp-bar-bg" style="height:${small?6:10}px;">
+    <div class="xp-bar-fill" style="width:${pct}%"></div></div>`;
+}
+
+function badgeHTML(text, color){
+  return `<span class="badge" style="background:${color}22;color:${color};border:1px solid ${color}44;">${text}</span>`;
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function renderDashboard(c){
+  const pending = tasks.filter(t=>!t.completed&&!isOverdue(t));
+  const completed = tasks.filter(t=>t.completed);
+  const overdue = tasks.filter(isOverdue);
+  const soon = tasks.filter(isDueSoon);
+  const allU = [...SEED_USERS,{...user,id:1}].sort((a,b)=>b.xp-a.xp);
+  const rankPos = allU.findIndex(u2=>u2.id===1)+1;
+
+  c.innerHTML = `
+  <!-- Hero -->
+  <div style="background:linear-gradient(135deg,#1E1B4B 0%,#0F172A 50%,#0D1F2D 100%);
+    border-radius:16px;padding:24px;border:1px solid #312E81;
+    display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:20px;">
+    <div style="font-size:56px;line-height:1;">${user.avatar}</div>
+    <div style="flex:1;min-width:200px;">
+      <div style="font-size:22px;font-weight:800;color:#E2E8F0;">¡Hola, ${user.nickname}!</div>
+      <div style="font-size:13px;color:#94A3B8;margin-bottom:8px;">
+        Nivel ${user.level} · #${rankPos} en el ranking · ${unlocked.length} logros
+      </div>
+      ${xpBarHTML(user.xp,user.level)}
+    </div>
+    <div style="display:flex;gap:8px;">
+      <div style="background:#312E8155;border-radius:10px;padding:10px 14px;text-align:center;">
+        <div style="font-size:22px;font-weight:800;color:#8B5CF6;">${user.xp}</div>
+        <div style="font-size:11px;color:#64748B;">XP Total</div>
+      </div>
+      <div style="background:#064E3B55;border-radius:10px;padding:10px 14px;text-align:center;">
+        <div style="font-size:22px;font-weight:800;color:#10B981;">${completed.length}</div>
+        <div style="font-size:11px;color:#64748B;">Completadas</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="grid-2" style="margin-bottom:20px;">
+    ${[
+      {l:"Pendientes",v:pending.length,c:"#06B6D4",i:"📋"},
+      {l:"Próximas a vencer",v:soon.length,c:"#F59E0B",i:"⚡"},
+      {l:"Vencidas",v:overdue.length,c:"#F43F5E",i:"⚠"},
+      {l:"Posición ranking",v:"#"+rankPos,c:"#8B5CF6",i:"🏆"},
+    ].map(s=>`<div class="stat-card" style="border-color:${s.c}33;">
+      <div style="font-size:22px;">${s.i}</div>
+      <div style="font-size:24px;font-weight:800;color:${s.c};">${s.v}</div>
+      <div style="font-size:12px;color:#64748B;margin-top:2px;">${s.l}</div>
+    </div>`).join("")}
+  </div>
+
+  <!-- Próximas tareas -->
+  <div style="margin-bottom:20px;">
+    <div class="section-title">📌 Próximas tareas</div>
+    ${[...tasks].filter(t=>!t.completed).sort((a,b)=>new Date(a.due)-new Date(b.due)).slice(0,4).map(t=>`
+    <div style="background:#1E293B;border-radius:10px;padding:12px 16px;
+      display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;
+      border:1px solid ${isOverdue(t)?"#F43F5E33":isDueSoon(t)?"#F59E0B33":"#334155"};">
+      <div>
+        <div style="color:#E2E8F0;font-weight:600;font-size:14px;">${t.title}</div>
+        <div style="font-size:12px;color:#64748B;margin-top:2px;">${t.subject} · ${t.due}</div>
+      </div>
+      ${badgeHTML("+"+t.xp+" XP", TYPE_COLOR[t.type])}
+    </div>`).join("")}
+  </div>
+
+  <!-- Logros -->
+  <div>
+    <div class="section-title">🏅 Logros</div>
+    <div class="grid-ach">
+      ${ACHIEVEMENTS.map(a=>`
+      <div class="ach-card ${unlocked.includes(a.id)?"earned":""}">
+        <div style="font-size:28px;margin-bottom:4px;">${a.icon}</div>
+        <div style="font-weight:700;font-size:12px;color:${unlocked.includes(a.id)?"#E2E8F0":"#475569"};">${a.name}</div>
+        <div style="font-size:11px;color:#64748B;margin-top:2px;">${a.desc}</div>
+      </div>`).join("")}
+    </div>
+  </div>`;
+}
+
+// ── AGENDA ────────────────────────────────────────────────────────────────────
+let agendaView = "list", agendaFilter = "todas";
+
+function renderAgenda(c){
+  c.innerHTML = `
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+    <div style="display:flex;gap:6px;background:#0F172A;border-radius:10px;padding:4px;">
+      <button class="tab-btn ${agendaView==="list"?"active":""}" onclick="setAgendaView('list')">📋 Lista</button>
+      <button class="tab-btn ${agendaView==="calendar"?"active":""}" onclick="setAgendaView('calendar')">📅 Calendario</button>
+    </div>
+    <button class="btn-primary" onclick="toggleAddForm()">+ Nueva tarea</button>
+  </div>
+
+  <!-- Add form -->
+  <div id="add-form" style="display:none;background:#1E293B;border-radius:14px;padding:20px;
+    border:1px solid #8B5CF644;margin-bottom:16px;">
+    <div style="font-weight:700;color:#E2E8F0;margin-bottom:14px;">✏ Registrar actividad</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+      <div><label style="font-size:12px;color:#94A3B8;display:block;margin-bottom:4px;">Título</label>
+        <input type="text" id="form-title" placeholder="Nombre de la tarea..."/></div>
+      <div><label style="font-size:12px;color:#94A3B8;display:block;margin-bottom:4px;">Materia</label>
+        <select id="form-subject">${Object.keys(SUBJECT_COLORS).map(s=>`<option>${s}</option>`).join("")}</select></div>
+      <div><label style="font-size:12px;color:#94A3B8;display:block;margin-bottom:4px;">Tipo</label>
+        <select id="form-type">${Object.entries(TYPE_LABEL).map(([k,v])=>`<option value="${k}">${v} (+${XP_TABLE[k]} XP)</option>`).join("")}</select></div>
+      <div><label style="font-size:12px;color:#94A3B8;display:block;margin-bottom:4px;">Fecha límite</label>
+        <input type="date" id="form-due" value="${fmt(today)}"/></div>
+    </div>
+    <button class="btn-primary" style="margin-top:14px;" onclick="addTask()">Agregar tarea</button>
+  </div>
+
+  ${agendaView==="list" ? renderTaskList() : renderCalendar()}`;
+}
+
+function renderTaskList(){
+  const filters = ["todas","pendientes","completadas","vencidas"];
+  const filtered = tasks.filter(t=>{
+    if(agendaFilter==="pendientes") return !t.completed&&!isOverdue(t);
+    if(agendaFilter==="completadas") return t.completed;
+    if(agendaFilter==="vencidas") return isOverdue(t);
+    return true;
+  });
+  return `
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+    ${filters.map(f=>`<button class="btn-ghost ${agendaFilter===f?"active":""}" 
+      onclick="setFilter('${f}')">${f}</button>`).join("")}
+  </div>
+  <div id="task-list">
+    ${filtered.length===0?`<div style="text-align:center;color:#475569;padding:40px;">No hay tareas en esta categoría</div>`
+    :filtered.map(t=>taskCardHTML(t)).join("")}
+  </div>`;
+}
+
+function taskCardHTML(t){
+  const over = isOverdue(t), soon = isDueSoon(t);
+  const bc = t.completed?"#10B98133":over?"#F43F5E44":soon?"#F59E0B44":"#334155";
+  const titleStyle = t.completed?"color:#64748B;text-decoration:line-through":"color:#E2E8F0;";
+  return `<div class="task-card" style="border-color:${bc};">
+    <button class="task-check ${t.completed?"done":""}" onclick="completeTask(${t.id})">
+      ${t.completed?"✓":""}</button>
+    <div style="flex:1;min-width:0;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-weight:600;font-size:14px;${titleStyle}">${t.title}</span>
+        ${badgeHTML(TYPE_LABEL[t.type],TYPE_COLOR[t.type])}
+        ${!t.completed?badgeHTML(t.subject,SUBJECT_COLORS[t.subject]??"#6B7280"):""}
+      </div>
+      <div style="display:flex;gap:12px;margin-top:4px;font-size:12px;flex-wrap:wrap;">
+        <span style="color:${over?"#F43F5E":soon?"#F59E0B":"#64748B"};">
+          ${over?"⚠ Vencida":"📅"} ${t.due}</span>
+        <span style="color:#8B5CF6;">+${t.xp} XP</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderCalendar(){
+  const days = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+  const monthStart = new Date(today.getFullYear(),today.getMonth(),1);
+  const monthDays = new Date(today.getFullYear(),today.getMonth()+1,0).getDate();
+  const startDow = monthStart.getDay();
+  const monthName = today.toLocaleString("es",{month:"long",year:"numeric"});
+  let html = `<div style="background:#1E293B;border-radius:14px;padding:20px;border:1px solid #334155;">
+    <div style="text-align:center;font-weight:700;color:#E2E8F0;margin-bottom:14px;font-size:16px;">${monthName}</div>
+    <div class="cal-grid" style="margin-bottom:8px;">
+      ${days.map(d=>`<div style="text-align:center;font-size:11px;color:#64748B;font-weight:600;padding:4px 0;">${d}</div>`).join("")}
+    </div>
+    <div class="cal-grid">
+      ${"<div></div>".repeat(startDow)}
+      ${Array.from({length:monthDays},(_,i)=>{
+        const d=i+1;
+        const ds=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+        const dt=tasks.filter(t=>t.due===ds);
+        const isTod=d===today.getDate();
+        return `<div class="cal-day ${isTod?"today":""}">
+          <div style="font-size:12px;color:${isTod?"#8B5CF6":"#64748B"};font-weight:${isTod?700:400};">${d}</div>
+          ${dt.slice(0,2).map(t=>`<div class="cal-dot" style="background:${TYPE_COLOR[t.type]}33;color:${TYPE_COLOR[t.type]};">${t.title}</div>`).join("")}
+          ${dt.length>2?`<div style="font-size:9px;color:#64748B;">+${dt.length-2}</div>`:""}
+        </div>`;
+      }).join("")}
+    </div>
+  </div>`;
+  return html;
+}
+
+function setAgendaView(v){ agendaView=v; showView("agenda"); }
+function setFilter(f){ agendaFilter=f; showView("agenda"); }
+function toggleAddForm(){
+  const f=document.getElementById("add-form");
+  if(f) f.style.display=f.style.display==="none"?"block":"none";
+}
+function addTask(){
+  const title=document.getElementById("form-title")?.value?.trim();
+  if(!title){ showNotif("⚠ Escribe un título","#F43F5E"); return; }
+  const subject=document.getElementById("form-subject").value;
+  const type=document.getElementById("form-type").value;
+  const due=document.getElementById("form-due").value;
+  tasks.push({id:Date.now(),title,subject,type,due,completed:false,xp:XP_TABLE[type]});
+  showNotif("📋 Tarea registrada");
+  showView("agenda");
+}
+
+// ── COMPLETE TASK ─────────────────────────────────────────────────────────────
+function completeTask(id){
+  const t=tasks.find(x=>x.id===id);
+  if(!t||t.completed) return;
+  t.completed=true;
+  const newXP=user.xp+t.xp;
+  const newLevel=calcLevel(newXP);
+  const levelUp=newLevel>user.level;
+  user.xp=newXP; user.level=newLevel;
+  updateHeader();
+  if(levelUp) showNotif(`🌟 ¡Subiste al Nivel ${newLevel}!`,"#FFD700");
+  else showNotif(`⚡ +${t.xp} XP · "${t.title}"`,"#8B5CF6");
+  checkAchievements();
+  showView(currentView);
+}
+
+function checkAchievements(){
+  const stats={
+    completedTasks:tasks.filter(t=>t.completed).length,
+    level:user.level, streak:3, rankPosition:2, onTimeStreak:5
+  };
+  const conds={
+    first_task:s=>s.completedTasks>=1,
+    streak_3:s=>s.streak>=3,
+    level5:s=>s.level>=5,
+    ten_tasks:s=>s.completedTasks>=10,
+    top3:s=>s.rankPosition<=3,
+    on_time:s=>s.onTimeStreak>=5,
+  };
+  ACHIEVEMENTS.forEach(a=>{
+    if(!unlocked.includes(a.id)&&conds[a.id]&&conds[a.id](stats)){
+      unlocked.push(a.id);
+      setTimeout(()=>showNotif(`🏅 Logro desbloqueado: ${a.name}`,"#F59E0B"),400);
+    }
+  });
+}
+
+// ── GAMIFICATION ──────────────────────────────────────────────────────────────
+function renderGamification(c){
+  const completed=tasks.filter(t=>t.completed).length;
+  const bars=[
+    {l:"Tareas completadas",v:completed,max:20,c:"#8B5CF6"},
+    {l:"Constancia diaria",v:3,max:7,c:"#10B981"},
+    {l:"Días de racha",v:3,max:10,c:"#F59E0B"},
+    {l:"Logros desbloqueados",v:unlocked.length,max:ACHIEVEMENTS.length,c:"#06B6D4"},
+  ];
+  c.innerHTML=`
+  <!-- Level card -->
+  <div style="background:linear-gradient(135deg,#1E1B4B,#0F172A);border-radius:16px;padding:28px;
+    border:1px solid #312E81;text-align:center;margin-bottom:20px;">
+    <div style="font-size:64px;margin-bottom:8px;">${user.avatar}</div>
+    <div style="font-size:32px;font-weight:900;color:#fff;">${user.nickname}</div>
+    <div style="display:inline-flex;align-items:center;gap:8px;background:#312E81;
+      border-radius:99px;padding:6px 18px;margin:10px 0 16px;">
+      <span style="font-size:18px;">⭐</span>
+      <span style="font-weight:800;color:#A78BFA;font-size:20px;">Nivel ${user.level}</span>
+    </div>
+    <div style="max-width:340px;margin:0 auto;">${xpBarHTML(user.xp,user.level)}</div>
+    <div style="margin-top:8px;font-size:13px;color:#94A3B8;">${xpForNext(user.level)-user.xp} XP para el siguiente nivel</div>
+    <div style="display:flex;justify-content:center;gap:16px;margin-top:16px;flex-wrap:wrap;">
+      ${[{v:user.xp,l:"XP Total",c:"#8B5CF6"},{v:completed,l:"Completadas",c:"#10B981"},{v:unlocked.length,l:"Logros",c:"#F59E0B"}]
+        .map(s=>`<div style="background:#1E293B;border-radius:10px;padding:12px 20px;min-width:80px;">
+          <div style="font-size:24px;font-weight:800;color:${s.c};">${s.v}</div>
+          <div style="font-size:11px;color:#64748B;">${s.l}</div>
+        </div>`).join("")}
+    </div>
+  </div>
+
+  <!-- Progress bars -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="section-title">📊 Progreso</div>
+    ${bars.map(b=>`<div class="progress-row">
+      <div class="progress-label"><span>${b.l}</span>
+        <span style="font-weight:700;color:${b.c};">${b.v}/${b.max}</span></div>
+      <div class="progress-bg"><div class="progress-fill" style="width:${Math.min(100,(b.v/b.max)*100)}%;background:${b.c};"></div></div>
+    </div>`).join("")}
+  </div>
+
+  <!-- Achievements -->
+  <div style="margin-bottom:20px;">
+    <div class="section-title">🏅 Logros y medallas</div>
+    <div class="grid-ach">
+      ${ACHIEVEMENTS.map(a=>`<div class="ach-card ${unlocked.includes(a.id)?"earned":""}">
+        <div style="font-size:28px;margin-bottom:4px;">${a.icon}</div>
+        <div style="font-weight:700;font-size:12px;color:${unlocked.includes(a.id)?"#E2E8F0":"#475569"};">${a.name}</div>
+        <div style="font-size:11px;color:#64748B;margin-top:2px;">${a.desc}</div>
+      </div>`).join("")}
+    </div>
+  </div>
+
+  <!-- XP rules -->
+  <div class="card">
+    <div class="section-title">⚡ Sistema de XP</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;">
+      ${Object.entries(XP_TABLE).map(([k,v])=>`
+      <div style="background:#0F172A;border-radius:10px;padding:10px 14px;
+        display:flex;justify-content:space-between;align-items:center;border:1px solid ${TYPE_COLOR[k]}33;">
+        <span style="font-size:13px;color:#94A3B8;">${TYPE_LABEL[k]}</span>
+        <span style="font-weight:800;color:${TYPE_COLOR[k]};">+${v}</span>
+      </div>`).join("")}
+    </div>
+  </div>`;
+}
+
+// ── RANKING ───────────────────────────────────────────────────────────────────
+let rankPeriod="semanal";
+function renderRanking(c){
+  const allU=[...SEED_USERS,{...user,id:1}].sort((a,b)=>b.xp-a.xp).map((u,i)=>({...u,rank:i+1}));
+  const medals=["🥇","🥈","🥉"];
+  const podium=[allU[1],allU[0],allU[2]];
+  const heights=[100,130,80];
+  const podColors=["#C0C0C0","#FFD700","#CD7F32"];
+  const podRanks=[2,1,3];
+
+  c.innerHTML=`
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+    <div style="font-weight:700;font-size:20px;color:#E2E8F0;">🏆 Ranking global</div>
+    <div class="tab-bar">
+      ${["semanal","mensual","semestral"].map(p=>`<button class="tab-btn ${rankPeriod===p?"active":""}"
+        onclick="setRankPeriod('${p}')">${p}</button>`).join("")}
+    </div>
+  </div>
+
+  <!-- Podium -->
+  <div style="display:flex;justify-content:center;align-items:flex-end;gap:12px;padding:10px 0 24px;">
+    ${podium.map((u,i)=>u?`<div class="podium-block">
+      <div style="font-size:32px;margin-bottom:4px;">${u.avatar}</div>
+      <div style="font-size:13px;font-weight:700;color:#E2E8F0;">${u.nickname}</div>
+      <div style="font-size:12px;color:#94A3B8;">${u.xp} XP</div>
+      <div style="width:70px;height:${heights[i]}px;margin-top:8px;border-radius:10px 10px 0 0;
+        background:linear-gradient(180deg,${podColors[i]}33,${podColors[i]}11);
+        border:1px solid ${podColors[i]}55;display:flex;align-items:flex-start;
+        justify-content:center;padding-top:8px;font-size:24px;">
+        ${medals[podRanks[i]-1]}
+      </div>
+    </div>`:"").join("")}
+  </div>
+
+  <!-- Full list -->
+  <div>
+    ${allU.map(u=>`<div class="rank-row ${u.id===1?"me":""}">
+      <div style="width:32px;text-align:center;font-weight:800;font-size:16px;
+        color:${u.rank===1?"#FFD700":u.rank===2?"#C0C0C0":u.rank===3?"#CD7F32":"#475569"};">
+        ${u.rank<=3?medals[u.rank-1]:"#"+u.rank}</div>
+      <div style="font-size:28px;">${u.avatar}</div>
+      <div style="flex:1;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-weight:700;color:#E2E8F0;">${u.nickname}</span>
+          ${u.id===1?badgeHTML("Tú","#8B5CF6"):""}
+        </div>
+        <div style="font-size:12px;color:#64748B;margin-top:2px;">Nivel ${u.level}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-weight:800;color:#8B5CF6;font-size:16px;">${u.xp}</div>
+        <div style="font-size:11px;color:#64748B;">XP</div>
+      </div>
+    </div>`).join("")}
+  </div>`;
+}
+function setRankPeriod(p){ rankPeriod=p; showView("ranking"); }
+
+// ── SURVEYS ───────────────────────────────────────────────────────────────────
+let surveyTab="academica";
+const surveyAnswers={};
+const QUESTIONS=[
+  {id:"q1",text:"¿Cuántas horas estudias al día?",type:"scale",labels:["0h","8h+"]},
+  {id:"q2",text:"¿Con qué frecuencia repasas tus notas?",type:"choice",opts:["Diario","3x/semana","1x/semana","Nunca"]},
+  {id:"q3",text:"¿Cuánto gastas en materiales al mes?",type:"scale",labels:["$0","$2000+"]},
+  {id:"q4",text:"¿Tienes un presupuesto mensual?",type:"choice",opts:["Sí, lo sigo","Sí, pero no lo sigo","No tengo"]},
+];
+
+function renderSurveys(c){
+  const qs = surveyTab==="academica"?QUESTIONS.slice(0,2):QUESTIONS.slice(2);
+  c.innerHTML=`
+  <div style="font-weight:700;font-size:20px;color:#E2E8F0;margin-bottom:16px;">📊 Encuestas analíticas</div>
+  <div class="tab-bar" style="margin-bottom:20px;">
+    <button class="tab-btn ${surveyTab==="academica"?"active":""}" onclick="setSurveyTab('academica')">🎓 Académica</button>
+    <button class="tab-btn ${surveyTab==="financiera"?"active":""}" onclick="setSurveyTab('financiera')">💰 Financiera</button>
+  </div>
+
+  ${qs.map(q=>`<div class="survey-q">
+    <div style="font-weight:600;color:#E2E8F0;margin-bottom:14px;font-size:15px;">${q.text}</div>
+    ${q.type==="scale"?`
+      <input type="range" min="0" max="10" value="${surveyAnswers[q.id]??5}"
+        oninput="setSurveyAns('${q.id}',this.value)" id="range-${q.id}"/>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:#64748B;margin-top:4px;">
+        <span>${q.labels[0]}</span>
+        <span style="color:#8B5CF6;font-weight:700;" id="val-${q.id}">${surveyAnswers[q.id]??5}/10</span>
+        <span>${q.labels[1]}</span>
+      </div>`:
+    `<div style="display:flex;gap:0;flex-wrap:wrap;">
+      ${q.opts.map(o=>`<button class="choice-btn ${surveyAnswers[q.id]===o?"sel":""}"
+        onclick="setSurveyChoice('${q.id}','${o}')">${o}</button>`).join("")}
+    </div>`}
+  </div>`).join("")}
+
+  <button class="btn-primary" style="padding:12px 28px;font-size:15px;border-radius:12px;margin-bottom:24px;"
+    onclick="submitSurvey()">Enviar respuestas · +50 XP ⚡</button>
+
+  <!-- Stats preview -->
+  <div class="card">
+    <div class="section-title">📈 Estadísticas del grupo</div>
+    ${[
+      {l:"Horas de estudio promedio",v:"4.2h/día",pct:52,c:"#8B5CF6"},
+      {l:"Repaso de notas diario",v:"63% del grupo",pct:63,c:"#10B981"},
+      {l:"Con presupuesto definido",v:"41% del grupo",pct:41,c:"#F59E0B"},
+    ].map(s=>`<div class="progress-row">
+      <div class="progress-label"><span>${s.l}</span>
+        <span style="color:${s.c};font-weight:700;">${s.v}</span></div>
+      <div class="progress-bg"><div class="progress-fill" style="width:${s.pct}%;background:${s.c};"></div></div>
+    </div>`).join("")}
+  </div>`;
+}
+
+function setSurveyTab(t){ surveyTab=t; showView("surveys"); }
+function setSurveyAns(id,v){
+  surveyAnswers[id]=parseInt(v);
+  const el=document.getElementById("val-"+id);
+  if(el) el.textContent=v+"/10";
+}
+function setSurveyChoice(id,v){
+  surveyAnswers[id]=v;
+  showView("surveys");
+}
+function submitSurvey(){
+  user.xp+=50; user.level=calcLevel(user.xp);
+  updateHeader();
+  showNotif("🎉 ¡Respuestas enviadas! +50 XP","#10B981");
+  showView("surveys");
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+updateHeader();
+showView("dashboard");
+</script>
+</body>
+</html>
